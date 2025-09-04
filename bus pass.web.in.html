@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Transport Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1a1a;
+            color: #e5e7eb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        .container {
+            background-color: #262626;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+            max-width: 28rem;
+            width: 100%;
+            text-align: center;
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: transform 0.2s ease-in-out, background-color 0.2s ease-in-out;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background-color: #4b5563;
+            color: #d1d5db;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .btn-secondary:hover {
+            background-color: #6b7280;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid #4b5563;
+            background-color: #262626;
+            color: #d1d5db;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+            outline: none;
+            transition: border-color 0.2s ease-in-out;
+        }
+        .form-input:focus {
+            border-color: #4f46e5;
+        }
+        .hidden {
+            display: none;
+        }
+        .bus-details-layout {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            text-align: left;
+            position: relative;
+            padding: 1rem;
+            background-color: #374151;
+            border-radius: 1rem;
+            min-height: 250px;
+        }
+        .stop-list-container {
+            width: 40%;
+            padding-right: 1rem;
+        }
+        .route-info-container {
+            flex-grow: 1;
+            text-align: center;
+            padding: 0 1rem;
+        }
+        .driver-details-container {
+            width: 40%;
+            padding-left: 1rem;
+            text-align: right;
+        }
+        .buttons-container {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .stop-item {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: #d1d5db;
+        }
+        .stop-item::before {
+            content: '•';
+            margin-right: 0.5rem;
+            color: #4f46e5;
+            font-weight: bold;
+        }
+        .bus-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 1rem;
+            border: 1px solid #4b5563;
+            border-radius: 0.75rem;
+            -ms-overflow-style: none; /* for Internet Explorer, Edge */
+            scrollbar-width: none; /* for Firefox */
+        }
+        .bus-grid::-webkit-scrollbar {
+            display: none; /* for Chrome, Safari, and Opera */
+        }
+        .bus-card {
+            background-color: #374151;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.2s ease-in-out;
+            border: 1px solid #4b5563;
+        }
+        .bus-card:hover {
+            background-color: #4b5563;
+            transform: translateY(-2px);
+        }
+        h1, h2, h3 {
+            color: #f9fafb;
+        }
+        p {
+            color: #d1d5db;
+        }
+        label {
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Main Login Page -->
+    <div id="home-page">
+        <h1 class="text-3xl font-bold mb-6">Campus Transport Tracker</h1>
+        <p class="mb-8">Please select your login type.</p>
+        <div class="space-y-4">
+            <button onclick="showPage('student-login-page')" class="w-full btn-primary">Student Login</button>
+            <button onclick="showPage('driver-login-page')" class="w-full btn-primary">Driver Login</button>
+            <button onclick="showPage('admin-login-page')" class="w-full btn-primary">Admin Login</button>
+        </div>
+    </div>
+
+    <!-- Student Login Page -->
+    <div id="student-login-page" class="hidden">
+        <h2 class="text-2xl font-bold mb-6">Student Login</h2>
+        <form id="student-login-form">
+            <label for="userId" class="block text-left text-sm font-medium">User ID</label>
+            <input type="text" id="userId" class="form-input" placeholder="Enter your User ID" required>
+            
+            <label for="password" class="block text-left text-sm font-medium">Password</label>
+            <input type="password" id="password" class="form-input" placeholder="Enter your Password" required>
+
+            <button type="submit" class="w-full btn-primary">Login</button>
+        </form>
+    </div>
+
+    <!-- Driver Login Page -->
+    <div id="driver-login-page" class="hidden">
+        <h2 class="text-2xl font-bold mb-6">Driver Login</h2>
+        <form id="driver-login-form">
+            <label for="driverUsername" class="block text-left text-sm font-medium">Username</label>
+            <input type="text" id="driverUsername" class="form-input" placeholder="Enter your Username" required>
+            
+            <label for="driverPassword" class="block text-left text-sm font-medium">Password</label>
+            <input type="password" id="driverPassword" class="form-input" placeholder="Enter your Password" required>
+
+            <button type="submit" class="w-full btn-primary">Login</button>
+        </form>
+    </div>
+
+    <!-- Admin Login Page -->
+    <div id="admin-login-page" class="hidden">
+        <h2 class="text-2xl font-bold mb-6">Admin Login</h2>
+        <form id="admin-login-form">
+            <label for="adminUsername" class="block text-left text-sm font-medium">Username</label>
+            <input type="text" id="adminUsername" class="form-input" placeholder="Enter your Username" required>
+            
+            <label for="adminPassword" class="block text-left text-sm font-medium">Password</label>
+            <input type="password" id="adminPassword" class="form-input" placeholder="Enter your Password" required>
+
+            <button type="submit" class="w-full btn-primary">Login</button>
+        </form>
+    </div>
+
+    <!-- Admin Bus List Page -->
+    <div id="admin-bus-list-page" class="hidden">
+        <h2 class="text-2xl font-bold mb-6">Bus List (Admin)</h2>
+        <p class="mb-6">Click on a bus number to view details.</p>
+        <div id="bus-grid" class="bus-grid">
+            <!-- Bus cards will be populated by JavaScript -->
+        </div>
+        <button onclick="showPage('admin-login-page')" class="w-full mt-6 btn-secondary">Back to Admin Login</button>
+    </div>
+
+    <!-- Driver's Bus Page -->
+    <div id="driver-bus-page" class="hidden">
+        <h2 class="text-2xl font-bold mb-6">Your Bus</h2>
+        <p class="mb-8">Please select your assigned bus to view its details.</p>
+        <div class="bus-card p-4 rounded-xl text-center cursor-pointer hover:bg-gray-100 transition-colors" onclick="showBusDetails(55)">
+            <p class="text-lg font-semibold">Bus No: <span id="driver-bus-number">55</span></p>
+            <p class="text-sm text-gray-400">Click to view route details</p>
+        </div>
+    </div>
+
+    <!-- Student Bus Selection Page -->
+    <div id="bus-selection-page" class="hidden">
+        <h2 class="text-2xl font-bold mb-6">Select a Bus</h2>
+        <div class="mb-6">
+            <label for="bus-select" class="block text-left text-sm font-medium">Choose a desired bus number:</label>
+            <select id="bus-select" class="form-input">
+                <!-- Bus options will be populated by JavaScript -->
+            </select>
+        </div>
+        <button onclick="showBusDetails(document.getElementById('bus-select').value)" class="w-full btn-primary">Proceed</button>
+    </div>
+
+    <!-- Bus Details Page (Shared by Student, Driver, and Admin) -->
+    <div id="bus-details-page" class="hidden">
+        <h2 class="text-2xl font-bold mb-6">Bus Details</h2>
+        <div class="bus-details-layout">
+            <!-- Stop Names (Left) -->
+            <div id="stop-list" class="stop-list-container">
+                <h3 class="text-lg font-semibold mb-4">Stops</h3>
+                <!-- Stop names will be populated here -->
+            </div>
+            
+            <!-- Bus Route (Center) -->
+            <div id="bus-route-info" class="route-info-container">
+                <h3 class="text-lg font-semibold mb-4">Route Info</h3>
+                <!-- Route details will be populated here -->
+            </div>
+
+            <!-- Driver Details (Right, for Admin) -->
+            <div id="driver-details" class="driver-details-container hidden">
+                <h3 class="text-lg font-semibold mb-4">Driver Details</h3>
+                <!-- Driver details will be populated here -->
+            </div>
+
+            <!-- Buttons (Bottom-Right) -->
+            <div class="buttons-container">
+                <button id="call-driver-btn" onclick="callDriver()" class="btn-primary hidden">Call Driver</button>
+                <button id="driver-feedback-btn" onclick="driverFeedback()" class="btn-primary hidden">Driver Feedback</button>
+                <button id="track-bus-btn" onclick="trackBus()" class="btn-primary hidden">Track Bus</button>
+            </div>
+        </div>
+        <button onclick="backToPreviousPage()" class="w-full mt-6 btn-secondary">Back</button>
+    </div>
+</div>
+
+<!-- Modal for messages -->
+<div id="modal-container" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded-xl shadow-lg w-80 text-center">
+        <h3 id="modal-title" class="text-xl font-bold text-gray-900 mb-4"></h3>
+        <p id="modal-message" class="text-gray-700 mb-6"></p>
+        <button onclick="closeModal()" class="btn-primary w-24">OK</button>
+    </div>
+</div>
+
+
+<script>
+    // Constants for page IDs
+    const homePage = 'home-page';
+    const studentLoginPage = 'student-login-page';
+    const driverLoginPage = 'driver-login-page';
+    const adminLoginPage = 'admin-login-page';
+    const driverBusPage = 'driver-bus-page';
+    const adminBusListPage = 'admin-bus-list-page';
+    const busSelectionPage = 'bus-selection-page';
+    const busDetailsPage = 'bus-details-page';
+
+    // Global state to track the previous page for the "Back" button
+    let currentPage = homePage;
+    let previousPage = homePage;
+
+    // Get DOM elements
+    const studentLoginForm = document.getElementById('student-login-form');
+    const driverLoginForm = document.getElementById('driver-login-form');
+    const adminLoginForm = document.getElementById('admin-login-form');
+    const busSelect = document.getElementById('bus-select');
+    const busGrid = document.getElementById('bus-grid');
+    const stopList = document.getElementById('stop-list');
+    const busRouteInfo = document.getElementById('bus-route-info');
+    const driverDetails = document.getElementById('driver-details');
+    const callDriverBtn = document.getElementById('call-driver-btn');
+    const driverFeedbackBtn = document.getElementById('driver-feedback-btn');
+    const trackBusBtn = document.getElementById('track-bus-btn');
+    const modalContainer = document.getElementById('modal-container');
+    const modalTitle = document.getElementById('modal-title');
+    const modalMessage = document.getElementById('modal-message');
+
+    // Initial state: show the home page
+    document.addEventListener('DOMContentLoaded', () => {
+        showPage(homePage);
+        populateBusOptions();
+        populateAdminBusList();
+    });
+
+    /**
+     * Shows a specific page and hides all others.
+     * @param {string} pageId The ID of the page to show.
+     */
+    function showPage(pageId) {
+        document.querySelectorAll('.container > div').forEach(page => {
+            if (page.id === pageId) {
+                page.classList.remove('hidden');
+            } else {
+                page.classList.add('hidden');
+            }
+        });
+        previousPage = currentPage;
+        currentPage = pageId;
+    }
+
+    /**
+     * Returns to the previous page.
+     */
+    function backToPreviousPage() {
+        showPage(previousPage);
+    }
+
+    /**
+     * Displays a modal with a title and message.
+     * @param {string} title The title for the modal.
+     * @param {string} message The message to display.
+     */
+    function showModal(title, message) {
+        modalTitle.textContent = title;
+        modalMessage.textContent = message;
+        modalContainer.classList.remove('hidden');
+    }
+
+    /**
+     * Closes the currently open modal.
+     */
+    function closeModal() {
+        modalContainer.classList.add('hidden');
+    }
+
+    /**
+     * Populates the bus number dropdown with options from 1 to 100 for students.
+     */
+    function populateBusOptions() {
+        for (let i = 1; i <= 100; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = Bus No: ${i};
+            busSelect.appendChild(option);
+        }
+    }
+
+    /**
+     * Populates the bus grid for the admin with options from 1 to 100.
+     */
+    function populateAdminBusList() {
+        for (let i = 1; i <= 100; i++) {
+            const busCard = document.createElement('div');
+            busCard.className = 'bus-card';
+            busCard.innerHTML = <p class="font-bold text-gray-900">Bus No: ${i}</p>;
+            busCard.onclick = () => showBusDetails(i, 'admin');
+            busGrid.appendChild(busCard);
+        }
+    }
+
+    // Handle student login form submission
+    studentLoginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const userId = document.getElementById('userId').value;
+        const password = document.getElementById('password').value;
+        
+        // Mock login check.
+        if (userId && password) {
+            showPage(busSelectionPage);
+        } else {
+            showModal('Login Failed', 'Please enter both User ID and Password.');
+        }
+    });
+
+    // Handle driver login form submission
+    driverLoginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const driverUsername = document.getElementById('driverUsername').value;
+        const driverPassword = document.getElementById('driverPassword').value;
+
+        // Mock login check. A real app would validate against a database.
+        if (driverUsername && driverPassword) {
+            // Assume driver is assigned to a specific bus (e.g., bus #55)
+            document.getElementById('driver-bus-number').textContent = '55';
+            showPage(driverBusPage);
+        } else {
+            showModal('Login Failed', 'Please enter both Username and Password.');
+        }
+    });
+
+    // Handle admin login form submission
+    adminLoginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const adminUsername = document.getElementById('adminUsername').value;
+        const adminPassword = document.getElementById('adminPassword').value;
+
+        // Mock login check. A real app would validate against a database.
+        if (adminUsername && adminPassword) {
+            showPage(adminBusListPage);
+        } else {
+            showModal('Login Failed', 'Please enter both Username and Password.');
+        }
+    });
+
+    /**
+     * Populates the bus details section with mock data.
+     * @param {string} selectedBus The bus number to display details for.
+     * @param {string} role The user's role ('student', 'driver', or 'admin').
+     */
+    function showBusDetails(selectedBus, role) {
+        // Mock data for stops and route info
+        const mockStops = [
+            'Main Gate', 
+            'Student Union', 
+            'Library', 
+            'Arts Building', 
+            'Sports Complex'
+        ];
+        
+        const stopsHTML = mockStops.map(stop => <span class="stop-item">${stop}</span>).join('');
+        stopList.innerHTML = <h3 class="text-lg font-semibold mb-4">Stops</h3>${stopsHTML};
+        
+        const routeInfoHTML = `
+            <p class="text-sm">Bus Number: <span class="font-bold text-gray-200">${selectedBus}</span></p>
+            <p class="text-sm">Route Name: <span class="font-bold text-gray-200">Campus Loop A</span></p>
+            <p class="text-sm">Current Status: <span class="font-bold text-green-400">On Time</span></p>
+        `;
+        busRouteInfo.innerHTML = <h3 class="text-lg font-semibold mb-4">Route Info</h3>${routeInfoHTML};
+
+        // Mock driver details for the admin view
+        const mockDriver = {
+            name: "John Doe",
+            phone: "+1 (555) 123-4567",
+            address: "123 Campus Rd, City, State",
+            busRouteNo: selectedBus
+        };
+        const driverDetailsHTML = `
+            <p><span class="font-semibold">Name:</span> ${mockDriver.name}</p>
+            <p><span class="font-semibold">Phone:</span> ${mockDriver.phone}</p>
+            <p><span class="font-semibold">Address:</span> ${mockDriver.address}</p>
+            <p><span class="font-semibold">Bus Route No:</span> ${mockDriver.busRouteNo}</p>
+        `;
+        driverDetails.innerHTML = driverDetailsHTML;
+
+        // Manage button and details visibility based on role
+        driverDetails.classList.add('hidden');
+        callDriverBtn.classList.add('hidden');
+        driverFeedbackBtn.classList.add('hidden');
+        trackBusBtn.classList.add('hidden');
+
+        if (role === 'admin') {
+            driverDetails.classList.remove('hidden');
+            callDriverBtn.classList.remove('hidden');
+        } else if (role === 'driver') {
+            driverFeedbackBtn.classList.remove('hidden');
+            trackBusBtn.classList.remove('hidden');
+        } else { // student
+            trackBusBtn.classList.remove('hidden');
+        }
+        
+        showPage(busDetailsPage);
+    }
+
+    /**
+     * Placeholder function for calling the driver.
+     */
+    function callDriver() {
+        showModal('Call Driver', 'This would initiate a call or send a message to the driver.');
+    }
+
+    /**
+     * Placeholder function for tracking the bus.
+     */
+    function trackBus() {
+        showModal('Tracking Bus', The tracker for the selected bus would be shown here.);
+    }
+
+    /**
+     * Placeholder function for driver feedback.
+     */
+    function driverFeedback() {
+        showModal('Driver Feedback', 'A feedback form for the driver would appear here.');
+    }
+
+</script>
+
+</body>
+</html>
